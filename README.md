@@ -3,6 +3,7 @@
 Small Windows app that turns YouTube links into MP3 or MP4 files.
 
 - Paste links to single songs (playlist and mix links are ignored, so one pasted song is one queue row); each becomes a queue row with its own MP3/MP4 toggle
+- "Import list…" loads a .txt file with one YouTube link or song name per line; names are searched on YouTube and the first result is queued (lines starting with `#` are ignored)
 - English and Spanish interface (EN / ES switch in the top bar)
 - MP3: 128/192/320 kbps with cover art and title/artist tags. MP4: H.264 + AAC, Best/1080/720/480/360
 - Clean song tags and file names for car stereos and players: "Artist - Song (Official Video)" becomes title "Song", artist "Artist" and the file `Song - Artist.mp3` (ID3v2.3 + ID3v1, cover art kept). Both fields can be edited before downloading

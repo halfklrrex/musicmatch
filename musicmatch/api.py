@@ -19,7 +19,7 @@ from .clipboard import extract_urls, scan
 from .naming import file_base, guess
 from .downloader import Job, Manager, parse_time, purge_old_work, update_ytdlp
 
-VERSION = "2.2.1"
+VERSION = "2.3.0"
 
 
 def read_clipboard() -> str:
@@ -125,6 +125,44 @@ class Api:
     # ---------------------------------------------------------- adding links
     def add_urls(self, text):
         urls, skipped = scan(text)
+        return self._enqueue(urls, skipped)
+
+    def import_list(self):
+        """Pick a .txt file: YouTube links are added directly, any other line is searched on YouTube.
+
+        Blank lines and lines starting with '#' are ignored.
+        """
+        dialog = getattr(webview, "FileDialog", None)
+        kind = dialog.OPEN if dialog else webview.OPEN_DIALOG
+        res = self._window.create_file_dialog(
+            kind, allow_multiple=False, file_types=("Text files (*.txt;*.csv)", "All files (*.*)"))
+        if not res:
+            return None
+        path = res[0] if isinstance(res, (list, tuple)) else res
+        try:
+            text = Path(path).read_text(encoding="utf-8-sig", errors="replace")
+        except OSError:
+            return {"added": 0, "skipped": 0, "tickets": [], "error": True}
+        targets, skipped, seen = [], 0, set()
+        for line in text.splitlines():
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            links, sk = scan(line)
+            skipped += sk
+            if links:
+                items = links
+            elif "://" in line:
+                continue  # some other site's link
+            else:
+                items = ["ytsearch1:" + " ".join(line.replace(" - ", " ").split()) + " audio"]
+            for it in items:
+                if it not in seen:
+                    seen.add(it)
+                    targets.append(it)
+        return self._enqueue(targets, skipped)
+
+    def _enqueue(self, urls, skipped):
         tickets = []
         for u in urls:
             self._seen.add(u)

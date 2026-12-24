@@ -12,7 +12,7 @@ def _watch_url(video_id: str) -> str:
 def fetch(url: str) -> list:
     """Return a list of dicts: url, title, duration, channel, thumb."""
     proc = subprocess.run(
-        [str(ytdlp_path()), "-J", "--no-playlist", "--no-warnings", url],
+        [str(ytdlp_path()), "-J", "--no-playlist" if not url.startswith("ytsearch") else "--playlist-items=1", "--no-warnings", url],
         capture_output=True, text=True, encoding="utf-8", errors="replace",
         timeout=180, creationflags=NO_WINDOW, env=tool_env(), stdin=subprocess.DEVNULL,
     )
@@ -37,6 +37,11 @@ def fetch(url: str) -> list:
             "thumb": thumb,
         }
 
+    if url.startswith("ytsearch1:"):
+        found = data.get("entries") or []
+        if not found:
+            raise RuntimeError("No YouTube result for: " + url[len("ytsearch1:"):])
+        return [entry(found[0], url)]
     if data.get("_type") == "playlist":
         raise RuntimeError("@playlist")
     return [entry(data, url)]

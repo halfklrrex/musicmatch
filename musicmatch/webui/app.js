@@ -281,6 +281,15 @@ $('#addForm').addEventListener('submit', async e => {
   if (await addUrls(input.value)) input.value = '';
 });
 
+$('#importBtn').addEventListener('click', async () => {
+  const res = await api().import_list();
+  if (!res) return;
+  if (res.error || !res.added) { toast(tr('t_import_none'), 'err'); return; }
+  toast(tr('t_imported', { n: res.added }));
+  state.fetching += res.added;
+  res.tickets.forEach(addPlaceholder);
+});
+
 $('#pasteBtn').addEventListener('click', async () => {
   const text = await api().clipboard_text();
   if (!text.trim()) { toast(tr('t_clipboard_empty'), 'err'); return; }
